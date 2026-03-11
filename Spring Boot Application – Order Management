@@ -1,0 +1,128 @@
+1.Order Entity
+package com.klef.fsad.exam.model;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import java.util.Date;
+
+@Entity
+public class Order
+{
+    @Id
+    private int orderId;   // Must be provided manually
+
+    private String name;
+    private Date date;
+    private String status;
+
+    public Order() {}
+
+    public int getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(int orderId) {
+        this.orderId = orderId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Date getDate() {
+        return date;
+    }
+
+    public void setDate(Date date) {
+        this.date = date;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+}
+2.Repository
+package com.klef.fsad.exam.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.klef.fsad.exam.model.Order;
+
+public interface OrderRepository extends JpaRepository<Order, Integer>
+{
+
+}
+3.Service
+package com.klef.fsad.exam.service;
+
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import com.klef.fsad.exam.model.Order;
+import com.klef.fsad.exam.repository.OrderRepository;
+
+@Service
+public class OrderService
+{
+    @Autowired
+    OrderRepository orderRepository;
+
+    public Order addOrder(Order order)
+    {
+        return orderRepository.save(order);
+    }
+
+    public List<Order> getAllOrders()
+    {
+        return orderRepository.findAll();
+    }
+}
+4.Controller
+package com.klef.fsad.exam.controller;
+
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import com.klef.fsad.exam.model.Order;
+import com.klef.fsad.exam.service.OrderService;
+
+@RestController
+@RequestMapping("/orders")
+public class OrderController
+{
+    @Autowired
+    OrderService orderService;
+
+    // POST - Add Order
+    @PostMapping("/add")
+    public Order addOrder(@RequestBody Order order)
+    {
+        return orderService.addOrder(order);
+    }
+
+    // GET - View Orders
+    @GetMapping("/view")
+    public List<Order> viewOrders()
+    {
+        return orderService.getAllOrders();
+    }
+
+}
+5.Postman Testing
+POST http://localhost:8080/orders/add
+{
+ "orderId": 101,
+ "name": "Laptop",
+ "date": "2026-03-10",
+ "status": "Delivered"
+}
+GET http://localhost:8080/orders/view
+
+
